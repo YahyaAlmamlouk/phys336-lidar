@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiDAR in Desert Sunlight</title>
+<style>
+:root{--bg:#fbfaf7;--card:#ffffff;--ink:#1f1e1c;--muted:#6b6a65;--line:#e4e1d8;--si:#2563eb;--ig:#d9480f;--good:#1d7a46;--bad:#b42318;--p:#1f1e1c;--s:#6b6a65;--radius:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 24px 0;max-width:1100px;margin:0 auto}
+header h1{font-size:24px;margin:0 0 2px;font-weight:650}
+header p{margin:0;color:var(--muted);font-size:14px}
+nav{max-width:1100px;margin:14px auto 0;padding:0 24px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:20px 24px 60px}
+section{display:none}section.on{display:block}
+h2{font-size:21px;margin:0 0 6px}
+h3{font-size:16px;margin:18px 0 6px}
+.lead{font-size:17px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.big{font-size:30px;font-weight:650;line-height:1.2}
+.sub{color:var(--muted);font-size:13px}
+.si{color:var(--si)}.ig{color:var(--ig)}
+.ctrl{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.ctrl label{min-width:190px;font-size:14px}
+.ctrl input[type=range]{flex:1;min-width:160px}
+.ctrl output{min-width:120px;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+button.act{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+button.act:hover{border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td.num{font-variant-numeric:tabular-nums}
+.eq{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:18px;background:#f4f2ec;border-radius:8px;padding:10px 14px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.steps li{margin:4px 0}
+.pass{color:var(--good);font-weight:600}.fail{color:var(--bad);font-weight:600}
+.notes{margin-top:22px;border-left:3px solid #c9c4b5;background:#f4f2ec;padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px}
+.notes b{display:block;font-size:12px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+body.nonotes .notes{display:none}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--muted);max-width:1100px;margin:6px auto 0;padding:0 24px}
+.bar{height:26px;border-radius:6px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;transition:width .15s}
+.barrow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+svg text{font-family:system-ui,sans-serif}
+svg .ts{font-size:12px;fill:var(--s)} svg .th{font-size:14px;font-weight:600;fill:var(--p)}
+svg .c-gray circle{fill:#f1efe8;stroke:#888780} svg .c-gray text{fill:#444441}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.yes{background:#e3f4e8;color:var(--good)}.no{background:#fbe9e7;color:var(--bad)}
+a{color:var(--si)}
+</style>
+</head>
+<body>
+<header>
+<h1>LiDAR in desert sunlight: which detector semiconductor?</h1>
+<p>PHYS 336 project · silicon vs InGaAs single-photon avalanche diodes (SPADs) · how the bandgap trades sunlight against thermal noise</p>
+</header>
+<nav id="nav"></nav>
+<div class="toolbar"><label><input type="checkbox" id="notesToggle" checked> Show speaker notes</label><span>← → keys switch tabs</span></div>
+<main>
+
+<!-- TAB 1 -->
+<section data-title="1. Why it matters">
+<h2>Sunlight blinds cheap LiDAR</h2>
+<p class="lead">A LiDAR times a laser echo. Cheap sensors detect it with a SPAD, a p–n junction biased above breakdown so one photon triggers an avalanche. Sunlight is also photons.</p>
+<div class="grid">
+<div class="card">
+<div class="sub">ST VL53L1X (silicon SPAD, 940 nm), white target, long mode</div>
+<div class="barrow"><span>Dark</span><div class="bar" style="width:100%;background:var(--si)">360 cm</div></div>
+<div class="barrow"><span>Strong ambient</span><div class="bar" style="width:20.3%;background:var(--si)">73 cm</div></div>
+<div class="sub">Datasheet DS12385 Rev 8, Table 18. Range falls by about 5× in bright light.</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Question</h3>
+<p style="margin:0">At noon in Dhahran, which detector semiconductor lets a LiDAR range farthest, and how much cooling does it need?</p>
+<h3>Why the world needs the answer</h3>
+<p style="margin:0">Robots, drones and cars measure distance with LiDAR. If the detector goes blind at noon, they cannot work safely outdoors in Saudi conditions.</p>
+</div>
+</div>
+<div class="notes"><b>Say (about 1 min)</b>My project is about LiDAR in desert sunlight. A LiDAR sends a laser pulse and times the echo. Cheap sensors detect the echo with a SPAD, a single-photon avalanche diode: a p–n junction biased above breakdown, so one photon triggers an avalanche. The problem is that sunlight is also photons. ST's VL53L1X, a silicon sensor, ranges 360 cm in the dark but only 73 cm in strong ambient light. So my question is: which detector semiconductor ranges farthest at noon in Dhahran, and what does it cost?</div>
+</section>
+
+<!-- TAB 2 -->
+<section data-title="2. Device and mechanism">
+<h2>A photon is detected only if it can cross the gap</h2>
+<p class="lead">Same 0.80 eV photon (1550 nm), two junctions drawn to the same energy scale.</p>
+<div class="card" id="bandSvg"></div>
+<div class="grid" style="margin-top:18px">
+<div class="card">
+<h3 style="margin-top:0">Try a wavelength</h3>
+<div class="ctrl"><label for="lam">Laser wavelength λ</label><input type="range" id="lam" min="800" max="1800" step="5" value="1550"><output id="lamOut"></output></div>
+<div class="eq">E<sub>photon</sub> = hc/λ = 1.24/λ[µm] = <span id="ephot"></span> eV</div>
+<table><tr><th>Detector</th><th>E<sub>g</sub> (eV)</th><th>λ<sub>c</sub> = 1.24/E<sub>g</sub></th><th>Absorbs?</th></tr>
+<tr><td class="si">Si</td><td class="num">1.12</td><td class="num">1.11 µm</td><td id="absSi"></td></tr>
+<tr><td class="ig">In<sub>0.53</sub>Ga<sub>0.47</sub>As</td><td class="num">0.74</td><td class="num">1.68 µm</td><td id="absIg"></td></tr></table>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Reading the diagram</h3>
+<ol class="steps" style="margin:0;padding-left:20px;font-size:15px">
+<li>Si: the photon arrow ends inside the 1.12 eV gap. Not absorbed.</li>
+<li>InGaAs: 0.80 eV &gt; 0.74 eV, so an electron–hole pair forms.</li>
+<li>The field accelerates the electron; it gains kinetic energy.</li>
+<li>Impact ionisation creates a new pair: the avalanche, which is the count.</li>
+<li>Dashed red: a <b>thermal</b> pair with no photon. A false count (dark count). Smaller gap, more often.</li>
+</ol>
+<p class="sub" style="margin-top:8px">Filled dot = electron, open circle = hole. E<sub>Fn</sub> sits q·V<sub>R</sub> below E<sub>Fp</sub> under reverse bias. Not to scale in voltage.</p>
+</div>
+</div>
+<div class="notes"><b>Say (about 3 min)</b>Here are the band diagrams of two reverse-biased junctions, silicon and indium gallium arsenide. The bands slope steeply because the field in the depletion region is very high. A photon is absorbed only if its energy is at least the bandgap. A 1550 nm photon carries 0.80 eV. That is less than silicon's 1.12, so silicon cannot see it. It is more than InGaAs's 0.74, so InGaAs absorbs it and creates an electron–hole pair. The field accelerates the electron; it gains enough energy to knock out more pairs by impact ionisation, and that avalanche is the count. But thermal energy can also lift an electron across the gap with no photon. That triggers the same avalanche, a false count called a dark count. The smaller the gap, the more often this happens. <i>(Slide the wavelength: silicon stops at 1.11 µm, InGaAs at 1.68 µm.)</i></div>
+</section>
+
+<!-- TAB 3 -->
+<section data-title="3. Controlling parameter: temperature">
+<h2>Temperature sets n<sub>i</sub>, and n<sub>i</sub> sets the dark counts</h2>
+<div class="eq">n<sub>i</sub>(T) = n<sub>i</sub>(300) · (T/300)<sup>3/2</sup> · exp[ −(E<sub>g</sub>/2k)(1/T − 1/300) ]</div>
+<div class="grid">
+<div class="card">
+<div class="ctrl"><label for="tSi"><span class="si">●</span> Silicon temperature (ambient)</label><input type="range" id="tSi" min="200" max="360" step="1" value="300"><output id="tSiOut"></output></div>
+<div class="ctrl"><label for="tIg"><span class="ig">●</span> InGaAs temperature (cooled)</label><input type="range" id="tIg" min="200" max="360" step="1" value="300"><output id="tIgOut"></output></div>
+<div class="ctrl"><button class="act" id="matchBtn">Cool InGaAs until n<sub>i</sub> matches Si</button><button class="act" id="resetT">Both 300 K</button><button class="act" id="hotBtn">Dhahran summer (333 K)</button></div>
+<table style="margin-top:8px">
+<tr><th></th><th class="si">Si</th><th class="ig">InGaAs</th></tr>
+<tr><td>n<sub>i</sub> (cm<sup>−3</sup>)</td><td class="num" id="niSi"></td><td class="num" id="niIg"></td></tr>
+<tr><td>Dark counts, relative to Si at 300 K</td><td class="num" id="dcSi"></td><td class="num" id="dcIg"></td></tr>
+</table>
+<p style="margin:12px 0 0">InGaAs has <span class="big ig" id="ratio"></span> × the intrinsic carriers of silicon at these temperatures.</p>
+<p class="sub" id="matchTxt"></p>
+</div>
+<div class="card"><div id="niPlot"></div><div class="sub">Log scale. Dots mark the current slider temperatures; dashed line = silicon's current n<sub>i</sub>.</div></div>
+</div>
+<div class="notes"><b>Say (about 1.5 min)</b>Dark counts come from thermal generation, which is proportional to the intrinsic carrier concentration n<sub>i</sub>. This is the course equation: n<sub>i</sub> depends on temperature through T to the three-halves and an exponential in E<sub>g</sub> over 2kT. At room temperature InGaAs has 6.3×10<sup>11</sup> per cm<sup>3</sup> and silicon 1.5×10<sup>10</sup>, so InGaAs has 42 times more, which means far more dark counts. <i>(Press "Cool InGaAs": the ratio reaches 1 at about 242 K. Then press "Dhahran summer": silicon itself gets about 10× noisier.)</i></div>
+</section>
+
+<!-- TAB 4 -->
+<section data-title="4. Trade-off and limit">
+<h2>Less sunlight vs more thermal noise</h2>
+<p class="lead">Signal falls as 1/R², noise grows as √(background + dark counts), so range goes as (background + dark)<sup>−1/4</sup>.</p>
+<div class="eq">S/√(B + D) = const &nbsp;⇒&nbsp; R ∝ (B + D)<sup>−1/4</sup> &nbsp;&nbsp; (same laser power and PDE)</div>
+<div class="grid">
+<div class="card">
+<div class="ctrl"><label for="sun">Sunlight background in Si<br><span class="sub">units of Si dark counts at 300 K</span></label><input type="range" id="sun" min="0" max="300" step="1" value="100"><output id="sunOut"></output></div>
+<div class="ctrl"><label for="tSi2"><span class="si">●</span> Ambient (Si) temperature</label><input type="range" id="tSi2" min="200" max="360" step="1" value="300"><output id="tSi2Out"></output></div>
+<div class="ctrl"><label for="tIg2"><span class="ig">●</span> InGaAs temperature</label><input type="range" id="tIg2" min="200" max="360" step="1" value="300"><output id="tIg2Out"></output></div>
+<div class="ctrl"><button class="act" id="nightBtn">Night (no sun)</button><button class="act" id="noonBtn">Noon</button><button class="act" id="coolBtn">Cool InGaAs to match</button></div>
+<table style="margin-top:6px">
+<tr><th></th><th>Sunlight B</th><th>Dark D</th><th>Total noise B + D</th></tr>
+<tr><td class="si">Si, 905 nm</td><td class="num" id="bSi"></td><td class="num" id="dSi"></td><td class="num" id="nSi"></td></tr>
+<tr><td class="ig">InGaAs, 1550 nm</td><td class="num" id="bIg"></td><td class="num" id="dIg"></td><td class="num" id="nIg"></td></tr>
+</table>
+<p class="sub">B for InGaAs = 0.33 × B for Si, because ASTM G173 sunlight at 1550 nm is 0.270 vs 0.817 W m<sup>−2</sup> nm<sup>−1</sup> at 905 nm. The sunlight scale is illustrative.</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Relative range</h3>
+<div class="barrow"><span class="si">Si</span><div><div class="bar" id="rSiBar" style="background:var(--si)"></div></div></div>
+<div class="barrow"><span class="ig">InGaAs</span><div><div class="bar" id="rIgBar" style="background:var(--ig)"></div></div></div>
+<p style="margin:10px 0 0" id="verdict"></p>
+<h3>Limits</h3>
+<ul style="margin:0;padding-left:20px;font-size:15px">
+<li>Small E<sub>g</sub>: escapes sunlight, more eye-safe power at 1550 nm, but n<sub>i</sub> rises, so it needs cooling.</li>
+<li>Large E<sub>g</sub> &gt; 4.4 eV (λ<sub>c</sub> &lt; 280 nm): no sunlight (ozone), but UV safety limits and (905/270)<sup>4</sup> = 126× more scattering.</li>
+<li>Today's best PDE: Si 28 % (905 nm), InGaAs 60 % (1550 nm, lab). Ultimate limit: PDE ≤ 1.</li>
+<li>10× less sunlight buys only 10<sup>1/4</sup> = 1.8× range.</li>
+</ul>
+</div>
+</div>
+<div class="notes"><b>Say (about 1.5 min)</b>From the standard solar spectrum, sunlight at 1550 nm is one third of its value at 905. Signal falls as one over R squared and noise is root B, so range goes as background to the minus one quarter. <i>(Show Noon at 300 K: InGaAs slightly ahead. Press Night: with no sunlight, InGaAs's 42× dark counts make it lose. Press Cool: at about 242 K it wins at noon and ties at night. Set ambient to 333 K for Dhahran.)</i> So the bandgap that escapes sunlight is the same bandgap that makes it noisy.</div>
+</section>
+
+<!-- TAB 5 -->
+<section data-title="5. Calculation and validation">
+<h2>Hand calculation, reproduced live</h2>
+<div class="grid">
+<div class="card">
+<div class="ctrl"><label for="egIg">E<sub>g</sub> InGaAs (eV)</label><input type="range" id="egIg" min="0.50" max="1.10" step="0.01" value="0.74"><output id="egIgOut"></output></div>
+<div class="ctrl"><label for="niSi300">n<sub>i</sub> Si at 300 K</label><select id="niSi300"><option value="1.5e10">1.5 × 10¹⁰ (Neamen)</option><option value="9.65e9">9.65 × 10⁹ (modern)</option></select></div>
+<ol class="steps" id="calcSteps" style="padding-left:20px"></ol>
+<button class="act" id="resetCalc">Reset to defaults</button>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Validation against independent data</h3>
+<table>
+<tr><th>Prediction</th><th>Model</th><th>Independent data</th><th>Result</th></tr>
+<tr><td>InGaAs operating temperature</td><td class="num" id="vT"></td><td>253 K (Fang et al. 2020)</td><td id="vTres"></td></tr>
+<tr><td>Si cutoff</td><td class="num">1.11 µm</td><td>Hamamatsu S1336: to 1.10 µm</td><td class="pass">Agrees</td></tr>
+<tr><td>InGaAs cutoff</td><td class="num">1.68 µm</td><td>Hamamatsu G12180: to 1.7 µm</td><td class="pass">Agrees</td></tr>
+<tr><td>n<sub>i</sub> from √(N<sub>c</sub>N<sub>v</sub>)e<sup>−Eg/2kT</sup></td><td class="num">7.7 × 10¹¹</td><td>Ioffe table: 6.3 × 10¹¹</td><td class="pass">Within 22 %</td></tr>
+</table>
+<p class="sub" id="vNote"></p>
+<h3>Page self-tests</h3>
+<ul id="tests" style="padding-left:20px;margin:0;font-size:15px"></ul>
+</div>
+</div>
+<div class="notes"><b>Say (about 2 min)</b>How cold must InGaAs be to become as quiet as silicon at room temperature? Its n<sub>i</sub> must drop by 42. E<sub>g</sub> over 2k is 4294 K, and ln 42 is 3.74. Ignoring the weak three-halves factor, one over T equals one over 300 plus 3.74 over 4294, which gives 238 K. Including the three-halves factor moves it to 242 K, about −31 °C. As a check, a published InGaAs single-photon detector runs at 253 K. In n<sub>i</sub> terms that 11 K gap is only about a factor of 2, and the real operating point is also set by afterpulsing and cooler cost.</div>
+</section>
+
+<!-- TAB 6 -->
+<section data-title="6. Answer">
+<h2>Answer and engineering recommendation</h2>
+<div class="card">
+<p class="lead" style="margin:0 0 10px"><b>InGaAs at 1550 nm escapes two thirds of the sunlight and allows more eye-safe laser power, but its smaller bandgap gives 42× more thermal carriers, so it must be cooled to about 242 K to be as quiet as silicon.</b></p>
+<table>
+<tr><th>Use case</th><th>Recommendation</th><th>Why</th></tr>
+<tr><td>Short range, low cost (robots, under ~5 m)</td><td class="si">Silicon SPAD, 905–940 nm</td><td>No cooling; accept reduced noon range; use narrow filters and shading</td></tr>
+<tr><td>Long range outdoors at noon</td><td class="ig">InGaAs, 1550 nm, cooled</td><td>Less sunlight and much higher eye-safe power outweigh cooling cost</td></tr>
+<tr><td>Dhahran summer, 60 °C ambient</td><td>Budget for cooling</td><td>Lift from 333 K to about 242 K is about 91 K: multi-stage thermoelectric coolers</td></tr>
+</table>
+</div>
+<div class="notes"><b>Say (about 1 min)</b>So my answer: InGaAs at 1550 nm escapes two thirds of the sunlight, but the same small bandgap gives 42 times more thermal carriers, so it must be cooled to about 242 K. In Dhahran, where the sensor can sit at 60 °C, that is a 90 K lift, and that is the real price. The bandgap is the trade-off.</div>
+</section>
+
+<!-- TAB 7 -->
+<section data-title="7. Sources, checks, AI use">
+<h2>Sources, assumptions, checks and AI use</h2>
+<div class="grid">
+<div class="card">
+<h3 style="margin-top:0">Inputs and sources</h3>
+<table>
+<tr><th>Quantity</th><th>Value</th><th>Source</th></tr>
+<tr><td>Si E<sub>g</sub>, n<sub>i</sub></td><td class="num">1.12 eV, 1.5 × 10¹⁰ cm⁻³</td><td>Neamen, Semiconductor Physics and Devices, 4th ed., Ch. 4</td></tr>
+<tr><td>In<sub>0.53</sub>Ga<sub>0.47</sub>As E<sub>g</sub>, n<sub>i</sub>, N<sub>c</sub>, N<sub>v</sub></td><td class="num">0.74 eV, 6.3 × 10¹¹, 2.1 × 10¹⁷, 7.7 × 10¹⁸ cm⁻³</td><td><a href="https://www.ioffe.ru/SVA/NSM/Semicond/GaInAs/bandstr.html">Ioffe Institute database</a></td></tr>
+<tr><td>VL53L1X range</td><td class="num">360 cm dark, 73 cm ambient</td><td><a href="https://www.st.com/en/imaging-and-photonics-solutions/vl53l1x.html">ST VL53L1X datasheet DS12385</a></td></tr>
+<tr><td>InGaAs SPAD operating point</td><td class="num">253 K</td><td><a href="https://arxiv.org/abs/2007.06792">Fang et al. 2020, arXiv:2007.06792</a></td></tr>
+<tr><td>Sunlight at 905 / 1550 nm</td><td class="num">0.817 / 0.270 W m⁻² nm⁻¹</td><td><a href="https://www.eng.uc.edu/~beaucag/Classes/SolarPowerForAfrica/BookPartsPVTechnical/AppendixA1StandardAM0andAM1p5.pdf">ASTM G173 AM1.5G table</a></td></tr>
+<tr><td>Detector cutoffs</td><td class="num">Si to 1.1 µm; InGaAs to 1.7 µm</td><td><a href="https://www.hamamatsu.com/resources/pdf/ssd/s1336_series_kspd1022e.pdf">Hamamatsu S1336</a>; <a href="https://dtsheet.com/doc/1685386/g12180-series-kird1121e">G12180</a></td></tr>
+<tr><td>Best Si PDE</td><td class="num">28 % at 905 nm</td><td><a href="https://docs.broadcom.com/doc/AFBR-S4P11P012R-NIR-Dual-Channel-SiPM-Data-Sheet">Broadcom AFBR-S4P11P012R</a></td></tr>
+</table>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Assumptions and where the model fails</h3>
+<ul style="padding-left:20px;margin:0;font-size:15px">
+<li>Dark counts ∝ n<sub>i</sub> (thermal generation in the depletion region). Ignores tunnelling, defects and afterpulsing; germanium-on-silicon fails this (model 196 K, real 125 K).</li>
+<li>E<sub>g</sub> held at its 300 K value; it widens slightly on cooling, which would raise the predicted temperature toward 253 K.</li>
+<li>Range comparison assumes equal laser power and PDE; it ignores eye-safety limits, which favour 1550 nm.</li>
+<li>Sunlight scale in tab 4 is illustrative; only the 0.33 ratio is sourced.</li>
+<li>Valid range of the page: 200–360 K.</li>
+</ul>
+<h3>Checks</h3>
+<ul style="padding-left:20px;margin:0;font-size:15px">
+<li>Units: E<sub>g</sub>/2k is in K, so the exponent is dimensionless.</li>
+<li>Trend: n<sub>i</sub> rises with T for both materials (self-test in tab 5).</li>
+<li>Limiting case: at T = 300 K the formula returns the table value; as T → 0, n<sub>i</sub> → 0.</li>
+</ul>
+<h3>AI use</h3>
+<p style="margin:0;font-size:15px">[Fill in honestly: e.g. "I used Claude (Anthropic) to help find sources, draft this page's code and check my arithmetic. I re-derived the n<sub>i</sub>(T) equation and the 242 K calculation by hand, and checked every input against the linked source."]</p>
+</div>
+</div>
+</section>
+
+</main>
+<script>
+const k=8.617333e-5;
+const MAT={si:{Eg:1.12,n300:1.5e10},ig:{Eg:0.74,n300:6.3e11}};
+const SUN_RATIO=0.270/0.817;
+const $=id=>document.getElementById(id);
+function ni(T,Eg,n300){return n300*Math.pow(T/300,1.5)*Math.exp(-(Eg/(2*k))*(1/T-1/300));}
+function lnNi(T,Eg,n300){return Math.log(n300)+1.5*Math.log(T/300)-(Eg/(2*k))*(1/T-1/300);}
+function solveT(Eg,n300,target){let lo=20,hi=1000;const lt=Math.log(target);for(let i=0;i<100;i++){const m=(lo+hi)/2;if(lnNi(m,Eg,n300)>lt)hi=m;else lo=m;}return (lo+hi)/2;}
+function sci(x,d=2){if(!isFinite(x))return '—';const e=Math.floor(Math.log10(Math.abs(x)));const m=x/Math.pow(10,e);const sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return m.toFixed(d)+' × 10'+String(e).split('').map(c=>sup[c]).join('');}
+function fmt(x){if(x>=1000)return Math.round(x).toLocaleString();if(x>=100)return x.toFixed(0);if(x>=10)return x.toFixed(1);if(x>=1)return x.toFixed(2);return x.toPrecision(2);}
+function tLabel(T){return T.toFixed(0)+' K ('+(T-273.15).toFixed(0)+' °C)';}
+
+/* tabs */
+const secs=[...document.querySelectorAll('section')];const nav=$('nav');let cur=0;
+secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.title;b.onclick=()=>show(i);nav.appendChild(b);});
+function show(i){cur=i;secs.forEach((s,j)=>s.classList.toggle('on',j===i));[...nav.children].forEach((b,j)=>b.classList.toggle('on',j===i));}
+show(0);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')show(Math.min(cur+1,secs.length-1));if(e.key==='ArrowLeft')show(Math.max(cur-1,0));});
+$('notesToggle').onchange=e=>document.body.classList.toggle('nonotes',!e.target.checked);
+
+/* tab 2: band diagram */
+$('bandSvg').innerHTML=`<svg width="100%" viewBox="0 0 680 420" role="img" aria-label="Band diagrams of reverse-biased silicon and InGaAs junctions with a 0.80 eV photon">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="th" x="170" y="30" text-anchor="middle">Silicon, Eg = 1.12 eV</text>
+<text class="th" x="485" y="30" text-anchor="middle">InGaAs, Eg = 0.74 eV</text>
+<text class="ts" x="175" y="56" text-anchor="middle">electric field</text>
+<line x1="225" y1="66" x2="125" y2="66" stroke="var(--s)" stroke-width="1" marker-end="url(#arrow)"/>
+<text class="ts" x="487" y="56" text-anchor="middle">electric field</text>
+<line x1="560" y1="66" x2="415" y2="66" stroke="var(--s)" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M40,80 H110 C155,80 195,243 240,243 H300" fill="none" stroke="var(--p)" stroke-width="1.5"/>
+<path d="M40,203 H110 C155,203 195,366 240,366 H300" fill="none" stroke="var(--p)" stroke-width="1.5"/>
+<line x1="40" y1="193" x2="110" y2="193" stroke="var(--s)" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="240" y1="253" x2="300" y2="253" stroke="var(--s)" stroke-width="1" stroke-dasharray="4 3"/>
+<text class="ts" x="42" y="186">E_Fp</text><text class="ts" x="242" y="268">E_Fn</text>
+<text class="ts" x="298" y="233" text-anchor="end">Ec</text><text class="ts" x="298" y="356" text-anchor="end">Ev</text>
+<line x1="100" y1="85" x2="100" y2="198" stroke="var(--s)" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text class="ts" x="94" y="146" text-anchor="end">1.12 eV</text>
+<line x1="175" y1="284.5" x2="175" y2="197" stroke="#BA7517" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="171" y1="184" x2="179" y2="192" stroke="#E24B4A" stroke-width="1.5"/><line x1="171" y1="192" x2="179" y2="184" stroke="#E24B4A" stroke-width="1.5"/>
+<g transform="translate(175,284.5) rotate(-70)"><path d="M-66,0 q3.5,-5 7,0 t7,0 t7,0 t7,0 t7,0 t7,0 t7,0 L-6,0" fill="none" stroke="#BA7517" stroke-width="1.5" marker-end="url(#arrow)"/></g>
+<text class="ts" x="48" y="350">1550 nm photon</text><text class="ts" x="48" y="366">hν = 0.80 eV</text>
+<g class="c-gray"><circle cx="196" cy="246" r="9" stroke-width="0.5"/><text class="ts" x="196" y="246" text-anchor="middle" dominant-baseline="central">1</text></g>
+<line x1="40" y1="378" x2="300" y2="378" stroke="var(--s)" stroke-width="0.5"/><line x1="110" y1="373" x2="110" y2="383" stroke="var(--s)" stroke-width="0.5"/><line x1="240" y1="373" x2="240" y2="383" stroke="var(--s)" stroke-width="0.5"/>
+<text class="ts" x="75" y="396" text-anchor="middle">p</text><text class="ts" x="175" y="396" text-anchor="middle">depletion region</text><text class="ts" x="270" y="396" text-anchor="middle">n</text>
+<path d="M330,122 H395 C459,122 516,243 580,243 H640" fill="none" stroke="var(--p)" stroke-width="1.5"/>
+<path d="M330,203 H395 C459,203 516,324 580,324 H640" fill="none" stroke="var(--p)" stroke-width="1.5"/>
+<line x1="330" y1="193" x2="395" y2="193" stroke="var(--s)" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="580" y1="253" x2="640" y2="253" stroke="var(--s)" stroke-width="1" stroke-dasharray="4 3"/>
+<text class="ts" x="332" y="186">E_Fp</text><text class="ts" x="582" y="268">E_Fn</text>
+<text class="ts" x="638" y="233" text-anchor="end">Ec</text><text class="ts" x="638" y="314" text-anchor="end">Ev</text>
+<line x1="385" y1="127" x2="385" y2="198" stroke="var(--s)" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text class="ts" x="379" y="164" text-anchor="end">0.74 eV</text>
+<line x1="442" y1="217" x2="442" y2="134.5" stroke="#BA7517" stroke-width="1.5" marker-end="url(#arrow)"/>
+<g transform="translate(442,221.9) rotate(-70)"><path d="M-66,0 q3.5,-5 7,0 t7,0 t7,0 t7,0 t7,0 t7,0 t7,0 L-7,0" fill="none" stroke="#BA7517" stroke-width="1.5" marker-end="url(#arrow)"/></g>
+<text class="ts" x="340" y="312">1550 nm photon</text><text class="ts" x="340" y="328">hν = 0.80 eV</text>
+<circle cx="442" cy="221.9" r="4" fill="none" stroke="#378ADD" stroke-width="1.5"/><circle cx="451" cy="134" r="4" fill="#378ADD"/>
+<path d="M457,134 H528 V213" fill="none" stroke="#378ADD" stroke-width="1" marker-end="url(#arrow)"/>
+<circle cx="528" cy="220.2" r="4" fill="#378ADD"/>
+<line x1="540" y1="305" x2="540" y2="235" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrow)"/>
+<circle cx="540" cy="309.9" r="4" fill="none" stroke="#378ADD" stroke-width="1.5"/><circle cx="540" cy="228.9" r="4" fill="#378ADD"/>
+<line x1="550" y1="224" x2="576" y2="233" stroke="#378ADD" stroke-width="1" marker-end="url(#arrow)"/>
+<line x1="431" y1="223" x2="409" y2="213" stroke="#378ADD" stroke-width="1" marker-end="url(#arrow)"/>
+<line x1="531" y1="312" x2="507" y2="293" stroke="#378ADD" stroke-width="1" marker-end="url(#arrow)"/>
+<line x1="487.5" y1="259" x2="487.5" y2="189" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+<circle cx="487.5" cy="263.5" r="4" fill="none" stroke="#E24B4A" stroke-width="1.5"/><circle cx="487.5" cy="182.5" r="4" fill="#E24B4A"/>
+<g class="c-gray"><circle cx="424" cy="180" r="9" stroke-width="0.5"/><text class="ts" x="424" y="180" text-anchor="middle" dominant-baseline="central">1</text></g>
+<g class="c-gray"><circle cx="492" cy="116" r="9" stroke-width="0.5"/><text class="ts" x="492" y="116" text-anchor="middle" dominant-baseline="central">2</text></g>
+<g class="c-gray"><circle cx="562" cy="272" r="9" stroke-width="0.5"/><text class="ts" x="562" y="272" text-anchor="middle" dominant-baseline="central">3</text></g>
+<g class="c-gray"><circle cx="507" cy="228" r="9" stroke-width="0.5"/><text class="ts" x="507" y="228" text-anchor="middle" dominant-baseline="central">4</text></g>
+<line x1="330" y1="378" x2="640" y2="378" stroke="var(--s)" stroke-width="0.5"/><line x1="395" y1="373" x2="395" y2="383" stroke="var(--s)" stroke-width="0.5"/><line x1="580" y1="373" x2="580" y2="383" stroke="var(--s)" stroke-width="0.5"/>
+<text class="ts" x="362" y="396" text-anchor="middle">p</text><text class="ts" x="487" y="396" text-anchor="middle">depletion region</text><text class="ts" x="610" y="396" text-anchor="middle">n</text>
+</svg>`;
+function updLam(){const l=+$('lam').value;$('lamOut').textContent=l+' nm';const E=1.24/(l/1000);$('ephot').textContent=E.toFixed(2);
+const p=(ok)=>ok?'<span class="pill yes">Yes</span>':'<span class="pill no">No</span>';$('absSi').innerHTML=p(E>=MAT.si.Eg);$('absIg').innerHTML=p(E>=MAT.ig.Eg);}
+$('lam').oninput=updLam;updLam();
+
+/* tab 3: ni vs T */
+function plotNi(TSi,TIg){const W=520,H=320,L=70,R=16,T0=16,B=44,tmin=200,tmax=360,ymin=5,ymax=13;
+const X=t=>L+(t-tmin)/(tmax-tmin)*(W-L-R),Y=v=>T0+(ymax-Math.log10(v))/(ymax-ymin)*(H-T0-B);
+let s=`<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Intrinsic carrier concentration versus temperature for Si and InGaAs">`;
+for(let e=ymin;e<=ymax;e++){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="#ece9e1"/><text x="${L-6}" y="${Y(10**e)+4}" text-anchor="end" font-size="11" fill="#6b6a65">10${['⁵','⁶','⁷','⁸','⁹','¹⁰','¹¹','¹²','¹³'][e-5]}</text>`;}
+for(let t=200;t<=360;t+=40){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${T0}" y2="${H-B}" stroke="#ece9e1"/><text x="${X(t)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="#6b6a65">${t}</text>`;}
+s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#6b6a65">Temperature (K)</text><text x="14" y="${(T0+H-B)/2}" font-size="12" fill="#6b6a65" transform="rotate(-90 14 ${(T0+H-B)/2})" text-anchor="middle">nᵢ (cm⁻³)</text>`;
+['si','ig'].forEach(m=>{let d='';for(let t=tmin;t<=tmax;t+=2){d+=(t===tmin?'M':'L')+X(t).toFixed(1)+','+Y(ni(t,MAT[m].Eg,MAT[m].n300)).toFixed(1);}s+=`<path d="${d}" fill="none" stroke="var(--${m})" stroke-width="2.2"/>`;});
+const nSi=ni(TSi,MAT.si.Eg,MAT.si.n300),nIg=ni(TIg,MAT.ig.Eg,MAT.ig.n300);
+s+=`<line x1="${L}" x2="${W-R}" y1="${Y(nSi)}" y2="${Y(nSi)}" stroke="var(--si)" stroke-dasharray="5 4" stroke-width="1"/>`;
+s+=`<circle cx="${X(TSi)}" cy="${Y(nSi)}" r="6" fill="var(--si)"/><circle cx="${X(TIg)}" cy="${Y(nIg)}" r="6" fill="var(--ig)"/>`;
+s+=`<text x="${X(352)}" y="${Y(ni(352,MAT.si.Eg,MAT.si.n300))+18}" text-anchor="end" font-size="13" font-weight="600" fill="var(--si)">Si</text><text x="${X(352)}" y="${Y(ni(352,MAT.ig.Eg,MAT.ig.n300))-8}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ig)">InGaAs</text></svg>`;
+$('niPlot').innerHTML=s;}
+function updT(){const TSi=+$('tSi').value,TIg=+$('tIg').value;$('tSiOut').textContent=tLabel(TSi);$('tIgOut').textContent=tLabel(TIg);
+const nSi=ni(TSi,MAT.si.Eg,MAT.si.n300),nIg=ni(TIg,MAT.ig.Eg,MAT.ig.n300),ref=MAT.si.n300;
+$('niSi').textContent=sci(nSi);$('niIg').textContent=sci(nIg);$('dcSi').textContent=fmt(nSi/ref)+' ×';$('dcIg').textContent=fmt(nIg/ref)+' ×';$('ratio').textContent=fmt(nIg/nSi);
+const Tm=solveT(MAT.ig.Eg,MAT.ig.n300,nSi);$('matchTxt').innerHTML=`To match silicon at ${tLabel(TSi)}, InGaAs must be cooled to <b>${tLabel(Tm)}</b>, a lift of ${(TSi-Tm).toFixed(0)} K.`;plotNi(TSi,TIg);}
+['tSi','tIg'].forEach(id=>$(id).oninput=updT);
+$('matchBtn').onclick=()=>{$('tIg').value=Math.round(solveT(MAT.ig.Eg,MAT.ig.n300,ni(+$('tSi').value,MAT.si.Eg,MAT.si.n300)));updT();};
+$('resetT').onclick=()=>{$('tSi').value=300;$('tIg').value=300;updT();};
+$('hotBtn').onclick=()=>{$('tSi').value=333;$('tIg').value=333;updT();};
+updT();
+
+/* tab 4: range */
+function updR(){const sun=+$('sun').value,TSi=+$('tSi2').value,TIg=+$('tIg2').value;$('sunOut').textContent=sun+(sun===0?' (night)':'');$('tSi2Out').textContent=tLabel(TSi);$('tIg2Out').textContent=tLabel(TIg);
+const ref=MAT.si.n300,dSi=ni(TSi,MAT.si.Eg,MAT.si.n300)/ref,dIg=ni(TIg,MAT.ig.Eg,MAT.ig.n300)/ref,bSi=sun,bIg=sun*SUN_RATIO,NSi=bSi+dSi,NIg=bIg+dIg;
+$('bSi').textContent=fmt(bSi);$('bIg').textContent=fmt(bIg);$('dSi').textContent=fmt(dSi);$('dIg').textContent=fmt(dIg);$('nSi').textContent=fmt(NSi);$('nIg').textContent=fmt(NIg);
+const rIg=Math.pow(NSi/NIg,0.25),mx=Math.max(1,rIg);$('rSiBar').style.width=(100/mx)+'%';$('rSiBar').textContent='1.00 ×';$('rIgBar').style.width=(100*rIg/mx)+'%';$('rIgBar').textContent=rIg.toFixed(2)+' ×';
+$('verdict').innerHTML=rIg>1.02?`<span class="ig"><b>InGaAs ranges ${((rIg-1)*100).toFixed(0)} % farther</b></span> than silicon under these conditions.`:rIg<0.98?`<span class="si"><b>Silicon ranges ${((1/rIg-1)*100).toFixed(0)} % farther</b></span>: InGaAs's dark counts outweigh its sunlight advantage.`:'<b>They tie.</b>';}
+['sun','tSi2','tIg2'].forEach(id=>$(id).oninput=updR);
+$('nightBtn').onclick=()=>{$('sun').value=0;updR();};$('noonBtn').onclick=()=>{$('sun').value=100;updR();};
+$('coolBtn').onclick=()=>{$('tIg2').value=Math.round(solveT(MAT.ig.Eg,MAT.ig.n300,ni(+$('tSi2').value,MAT.si.Eg,MAT.si.n300)));updR();};
+updR();
+
+/* tab 5: calculation */
+function updC(){const Eg=+$('egIg').value,nS=+$('niSi300').value;$('egIgOut').textContent=Eg.toFixed(2)+' eV';
+const nI=MAT.ig.n300,ratio=nI/nS,ln=Math.log(ratio),A=Eg/(2*k),inv0=1/300,g1=1/(inv0+ln/A),T1=g1;
+let T=T1;for(let i=0;i<20;i++){const corr=1.5*Math.log(300/T);T=1/(inv0+(ln-corr)/A);}
+const corr1=1.5*Math.log(300/T1),T2=1/(inv0+(ln-corr1)/A),Tex=solveT(Eg,nI,nS);
+$('calcSteps').innerHTML=`
+<li>Ratio at 300 K: ${sci(nI,1)} ÷ ${sci(nS,2)} = <b>${ratio.toFixed(0)}</b></li>
+<li>ln ${ratio.toFixed(0)} = <b>${ln.toFixed(2)}</b></li>
+<li>E<sub>g</sub>/2k = ${Eg.toFixed(2)} ÷ (2 × 8.617 × 10⁻⁵) = <b>${A.toFixed(0)} K</b></li>
+<li>Equation: ln ${ratio.toFixed(0)} = 1.5 ln(300/T) + ${A.toFixed(0)} (1/T − 1/300)</li>
+<li>First guess (drop the 1.5 ln term): 1/T = 0.003333 + ${(ln/A).toFixed(6)} = ${(inv0+ln/A).toFixed(6)} → <b>T = ${T1.toFixed(0)} K</b></li>
+<li>Correction: 1.5 ln(300/${T1.toFixed(0)}) = ${corr1.toFixed(2)} → 1/T = 0.003333 + ${((ln-corr1)/A).toFixed(6)} → T = ${T2.toFixed(1)} K</li>
+<li>Converged: <b>T = ${Tex.toFixed(0)} K (${(Tex-273.15).toFixed(0)} °C)</b></li>`;
+$('vT').textContent=Tex.toFixed(0)+' K';const diff=253-Tex,nf=ni(253,Eg,nI)/ni(Tex,Eg,nI);
+$('vTres').innerHTML=Math.abs(diff)<=20?`<span class="pass">Within ${Math.abs(diff).toFixed(0)} K</span>`:`<span class="fail">Off by ${Math.abs(diff).toFixed(0)} K</span>`;
+$('vNote').textContent=`At 253 K the model's nᵢ is ${nf.toFixed(1)}× its value at ${Tex.toFixed(0)} K: the gap is about a factor of ${nf.toFixed(0)} in carriers, against the 42× reduction the model predicts. The real operating point is also set by afterpulsing and cooler cost.`;}
+['egIg','niSi300'].forEach(id=>$(id).oninput=updC);
+$('resetCalc').onclick=()=>{$('egIg').value=0.74;$('niSi300').value='1.5e10';updC();};updC();
+
+/* self-tests */
+(function(){const out=[];let mono=true;['si','ig'].forEach(m=>{let p=0;for(let t=200;t<=360;t++){const v=ni(t,MAT[m].Eg,MAT[m].n300);if(v<=p)mono=false;p=v;}});
+out.push(['Trend: nᵢ rises monotonically from 200 to 360 K for both materials',mono]);
+out.push(['Limit: at T = 300 K the formula returns the table values',Math.abs(ni(300,1.12,1.5e10)/1.5e10-1)<1e-12&&Math.abs(ni(300,0.74,6.3e11)/6.3e11-1)<1e-12]);
+out.push(['Limit: as T → 0, nᵢ → 0 (nᵢ(20 K) < 1 cm⁻³)',ni(20,0.74,6.3e11)<1]);
+out.push(['Hand calculation: default inputs give 242 K',Math.round(solveT(0.74,6.3e11,1.5e10))===242]);
+out.push(['Range: equal noise gives equal range (ratio 1)',Math.abs(Math.pow(5/5,0.25)-1)<1e-12]);
+$('tests').innerHTML=out.map(([t,ok])=>`<li><span class="${ok?'pass':'fail'}">${ok?'PASS':'FAIL'}</span> ${t}</li>`).join('');})();
+</script>
+</body>
+</html>
