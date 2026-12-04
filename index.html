@@ -38,9 +38,6 @@ td.num{font-variant-numeric:tabular-nums}
 .eq{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:18px;background:#f4f2ec;border-radius:8px;padding:10px 14px;margin:8px 0;overflow-x:auto;white-space:nowrap}
 .steps li{margin:4px 0}
 .pass{color:var(--good);font-weight:600}.fail{color:var(--bad);font-weight:600}
-.notes{margin-top:22px;border-left:3px solid #c9c4b5;background:#f4f2ec;padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px}
-.notes b{display:block;font-size:12px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
-body.nonotes .notes{display:none}
 .toolbar{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--muted);max-width:1100px;margin:6px auto 0;padding:0 24px}
 .bar{height:26px;border-radius:6px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;transition:width .15s}
 .barrow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:8px 0;font-size:14px}
@@ -58,7 +55,7 @@ a{color:var(--si)}
 <p>PHYS 336 project · silicon vs InGaAs single-photon avalanche diodes (SPADs) · how the bandgap trades sunlight against thermal noise</p>
 </header>
 <nav id="nav"></nav>
-<div class="toolbar"><label><input type="checkbox" id="notesToggle" checked> Show speaker notes</label><span>← → keys switch tabs</span></div>
+<div class="toolbar"><span>← → keys switch tabs</span></div>
 <main>
 
 <!-- TAB 1 -->
@@ -70,7 +67,7 @@ a{color:var(--si)}
 <div class="sub">ST VL53L1X (silicon SPAD, 940 nm), white target, long mode</div>
 <div class="barrow"><span>Dark</span><div class="bar" style="width:100%;background:var(--si)">360 cm</div></div>
 <div class="barrow"><span>Strong ambient</span><div class="bar" style="width:20.3%;background:var(--si)">73 cm</div></div>
-<div class="sub">Datasheet DS12385 Rev 8, Table 18. Range falls by about 5× in bright light.</div>
+<div class="sub">Datasheet DS12385 Rev 8, Table 18. "Strong ambient" = 200 kcps per SPAD, defined in §7.1 as a sunny day with direct illumination on the sensor. Range falls by about 5×.</div>
 </div>
 <div class="card">
 <h3 style="margin-top:0">Question</h3>
@@ -79,7 +76,6 @@ a{color:var(--si)}
 <p style="margin:0">Robots, drones and cars measure distance with LiDAR. If the detector goes blind at noon, they cannot work safely outdoors in Saudi conditions.</p>
 </div>
 </div>
-<div class="notes"><b>Say (about 1 min)</b>My project is about LiDAR in desert sunlight. A LiDAR sends a laser pulse and times the echo. Cheap sensors detect the echo with a SPAD, a single-photon avalanche diode: a p–n junction biased above breakdown, so one photon triggers an avalanche. The problem is that sunlight is also photons. ST's VL53L1X, a silicon sensor, ranges 360 cm in the dark but only 73 cm in strong ambient light. So my question is: which detector semiconductor ranges farthest at noon in Dhahran, and what does it cost?</div>
 </section>
 
 <!-- TAB 2 -->
@@ -108,7 +104,6 @@ a{color:var(--si)}
 <p class="sub" style="margin-top:8px">Filled dot = electron, open circle = hole. E<sub>Fn</sub> sits q·V<sub>R</sub> below E<sub>Fp</sub> under reverse bias. Not to scale in voltage.</p>
 </div>
 </div>
-<div class="notes"><b>Say (about 3 min)</b>Here are the band diagrams of two reverse-biased junctions, silicon and indium gallium arsenide. The bands slope steeply because the field in the depletion region is very high. A photon is absorbed only if its energy is at least the bandgap. A 1550 nm photon carries 0.80 eV. That is less than silicon's 1.12, so silicon cannot see it. It is more than InGaAs's 0.74, so InGaAs absorbs it and creates an electron–hole pair. The field accelerates the electron; it gains enough energy to knock out more pairs by impact ionisation, and that avalanche is the count. But thermal energy can also lift an electron across the gap with no photon. That triggers the same avalanche, a false count called a dark count. The smaller the gap, the more often this happens. <i>(Slide the wavelength: silicon stops at 1.11 µm, InGaAs at 1.68 µm.)</i></div>
 </section>
 
 <!-- TAB 3 -->
@@ -130,42 +125,47 @@ a{color:var(--si)}
 </div>
 <div class="card"><div id="niPlot"></div><div class="sub">Log scale. Dots mark the current slider temperatures; dashed line = silicon's current n<sub>i</sub>.</div></div>
 </div>
-<div class="notes"><b>Say (about 1.5 min)</b>Dark counts come from thermal generation, which is proportional to the intrinsic carrier concentration n<sub>i</sub>. This is the course equation: n<sub>i</sub> depends on temperature through T to the three-halves and an exponential in E<sub>g</sub> over 2kT. At room temperature InGaAs has 6.3×10<sup>11</sup> per cm<sup>3</sup> and silicon 1.5×10<sup>10</sup>, so InGaAs has 42 times more, which means far more dark counts. <i>(Press "Cool InGaAs": the ratio reaches 1 at about 242 K. Then press "Dhahran summer": silicon itself gets about 10× noisier.)</i></div>
 </section>
 
 <!-- TAB 4 -->
 <section data-title="4. Trade-off and limit">
-<h2>Less sunlight vs more thermal noise</h2>
-<p class="lead">Signal falls as 1/R², noise grows as √(background + dark counts), so range goes as (background + dark)<sup>−1/4</sup>.</p>
-<div class="eq">S/√(B + D) = const &nbsp;⇒&nbsp; R ∝ (B + D)<sup>−1/4</sup> &nbsp;&nbsp; (same laser power and PDE)</div>
+<h2>Cooling helps only until dark counts fall below sunlight counts</h2>
+<p class="lead">Two noise sources add: sunlight counts B and dark counts D. Cooling lowers only D, because dark counts are the generation current of Chapter 8 divided by q, and that current follows n<sub>i</sub>.</p>
+<div class="eq">D = J<sub>gen</sub>A/q = n<sub>i</sub>WA/(2τ<sub>0</sub>) &nbsp;⇒&nbsp; D(T) = D<sub>ref</sub> · n<sub>i</sub>(T)/n<sub>i</sub>(T<sub>ref</sub>) &nbsp;&nbsp;·&nbsp;&nbsp; cooling stops paying at D(T*) = B</div>
 <div class="grid">
 <div class="card">
-<div class="ctrl"><label for="sun">Sunlight background in Si<br><span class="sub">units of Si dark counts at 300 K</span></label><input type="range" id="sun" min="0" max="300" step="1" value="100"><output id="sunOut"></output></div>
-<div class="ctrl"><label for="tSi2"><span class="si">●</span> Ambient (Si) temperature</label><input type="range" id="tSi2" min="200" max="360" step="1" value="300"><output id="tSi2Out"></output></div>
+<div class="ctrl"><span style="min-width:190px;font-size:14px">Sunlight (VL53L1X datasheet)</span><button class="act" data-b="0">Dark</button><button class="act" data-b="5">Office 5</button><button class="act" data-b="50">Window 50</button><button class="act" data-b="200">Direct sun 200</button></div>
+<div class="ctrl"><label for="sun">Sunlight counts B on Si SPAD</label><input type="range" id="sun" min="0" max="300" step="1" value="200"><output id="sunOut"></output></div>
+<div class="ctrl"><label for="tSi2"><span class="si">●</span> Si temperature (ambient)</label><input type="range" id="tSi2" min="200" max="360" step="1" value="300"><output id="tSi2Out"></output></div>
 <div class="ctrl"><label for="tIg2"><span class="ig">●</span> InGaAs temperature</label><input type="range" id="tIg2" min="200" max="360" step="1" value="300"><output id="tIg2Out"></output></div>
-<div class="ctrl"><button class="act" id="nightBtn">Night (no sun)</button><button class="act" id="noonBtn">Noon</button><button class="act" id="coolBtn">Cool InGaAs to match</button></div>
+<div class="ctrl"><label for="dRef">InGaAs dark-count reference</label><select id="dRef"><option value="5">MPD PDM-IR typ: 5 kcps at 225 K</option><option value="10">MPD PDM-IR max: 10 kcps at 225 K</option></select></div>
+<div class="ctrl"><button class="act" id="starBtn">Cool InGaAs to T*</button><button class="act" id="hot2Btn">Dhahran summer (333 K)</button></div>
 <table style="margin-top:6px">
-<tr><th></th><th>Sunlight B</th><th>Dark D</th><th>Total noise B + D</th></tr>
-<tr><td class="si">Si, 905 nm</td><td class="num" id="bSi"></td><td class="num" id="dSi"></td><td class="num" id="nSi"></td></tr>
-<tr><td class="ig">InGaAs, 1550 nm</td><td class="num" id="bIg"></td><td class="num" id="dIg"></td><td class="num" id="nIg"></td></tr>
+<tr><th></th><th>Sunlight B</th><th>Dark D</th><th>B + D</th><th>T* (D = B)</th></tr>
+<tr><td class="si">Si, 940 nm</td><td class="num" id="bSi"></td><td class="num" id="dSi"></td><td class="num" id="nSi"></td><td class="num" id="tsSi"></td></tr>
+<tr><td class="ig">InGaAs, 1550 nm</td><td class="num" id="bIg"></td><td class="num" id="dIg"></td><td class="num" id="nIg"></td><td class="num" id="tsIg"></td></tr>
 </table>
-<p class="sub">B for InGaAs = 0.33 × B for Si, because ASTM G173 sunlight at 1550 nm is 0.270 vs 0.817 W m<sup>−2</sup> nm<sup>−1</sup> at 905 nm. The sunlight scale is illustrative.</p>
+<p class="sub">All rates in kcps per SPAD. Si dark reference: Excelitas SPCM-1064, ≤ 1.5 kcps at 295 K. B for InGaAs = 0.943 × B, the ratio of solar photon flux at 1550 and 940 nm (ASTM G173: 0.270×1550 vs 0.472×940), assuming the same optics, filter, pixel and PDE.</p>
 </div>
 <div class="card">
-<h3 style="margin-top:0">Relative range</h3>
+<div id="cntPlot"></div>
+<div class="sub">Log scale. Solid = dark counts D(T); dashed = sunlight B; ◆ = T*, where they cross. Dots = current temperatures.</div>
+<p style="margin:10px 0 0" id="verdict"></p>
+<h3>Relative range, R ∝ P<sup>1/2</sup>(B + D)<sup>−1/4</sup></h3>
+<div class="ctrl"><label for="pw">Laser power at 1550 nm / power at 940 nm <span class="sub">(assumption; eye-safety rules allow more at 1550)</span></label><input type="range" id="pw" min="1" max="20" step="1" value="1"><output id="pwOut"></output></div>
 <div class="barrow"><span class="si">Si</span><div><div class="bar" id="rSiBar" style="background:var(--si)"></div></div></div>
 <div class="barrow"><span class="ig">InGaAs</span><div><div class="bar" id="rIgBar" style="background:var(--ig)"></div></div></div>
-<p style="margin:10px 0 0" id="verdict"></p>
-<h3>Limits</h3>
+</div>
+</div>
+<div class="card" style="margin-top:18px">
+<h3 style="margin-top:0">Limits</h3>
 <ul style="margin:0;padding-left:20px;font-size:15px">
-<li>Small E<sub>g</sub>: escapes sunlight, more eye-safe power at 1550 nm, but n<sub>i</sub> rises, so it needs cooling.</li>
-<li>Large E<sub>g</sub> &gt; 4.4 eV (λ<sub>c</sub> &lt; 280 nm): no sunlight (ozone), but UV safety limits and (905/270)<sup>4</sup> = 126× more scattering.</li>
-<li>Today's best PDE: Si 28 % (905 nm), InGaAs 60 % (1550 nm, lab). Ultimate limit: PDE ≤ 1.</li>
-<li>10× less sunlight buys only 10<sup>1/4</sup> = 1.8× range.</li>
+<li><b>Sunlight floor:</b> once D &lt; B, cooling to zero dark counts raises range by at most (B+D)/B to the ¼; at T* that is 2<sup>1/4</sup> = 1.19×.</li>
+<li><b>Tunnelling floor:</b> a 25 µm InGaAs/InP SPAD gave 2,000 cps at 225 K but still 400 cps at 175 K: a 5× drop where n<sub>i</sub> predicts about 340×. Below about 200 K, trap-assisted tunnelling in the InP layer, not n<sub>i</sub>, sets D (Tosi et al. 2009).</li>
+<li><b>Sunlight is not much lower at 1550 nm in photon terms:</b> 0.94× that at 940 nm, 0.57× that at 905 nm. InGaAs's main advantage is the higher eye-safe laser power, not lower background.</li>
+<li><b>Ultimate:</b> PDE ≤ 1; best today Si 58 % at 905 nm (Excelitas), InGaAs 60 % at 1550 nm (lab). Below 280 nm (E<sub>g</sub> &gt; 4.4 eV) sunlight vanishes, but UV safety and 126× scattering rule it out.</li>
 </ul>
 </div>
-</div>
-<div class="notes"><b>Say (about 1.5 min)</b>From the standard solar spectrum, sunlight at 1550 nm is one third of its value at 905. Signal falls as one over R squared and noise is root B, so range goes as background to the minus one quarter. <i>(Show Noon at 300 K: InGaAs slightly ahead. Press Night: with no sunlight, InGaAs's 42× dark counts make it lose. Press Cool: at about 242 K it wins at noon and ties at night. Set ambient to 333 K for Dhahran.)</i> So the bandgap that escapes sunlight is the same bandgap that makes it noisy.</div>
 </section>
 
 <!-- TAB 5 -->
@@ -177,6 +177,8 @@ a{color:var(--si)}
 <div class="ctrl"><label for="niSi300">n<sub>i</sub> Si at 300 K</label><select id="niSi300"><option value="1.5e10">1.5 × 10¹⁰ (Neamen)</option><option value="9.65e9">9.65 × 10⁹ (modern)</option></select></div>
 <ol class="steps" id="calcSteps" style="padding-left:20px"></ol>
 <button class="act" id="resetCalc">Reset to defaults</button>
+<h3>Cooling limit T* (uses the tab 4 settings)</h3>
+<ol class="steps" id="calcStar" style="padding-left:20px"></ol>
 </div>
 <div class="card">
 <h3 style="margin-top:0">Validation against independent data</h3>
@@ -192,22 +194,26 @@ a{color:var(--si)}
 <ul id="tests" style="padding-left:20px;margin:0;font-size:15px"></ul>
 </div>
 </div>
-<div class="notes"><b>Say (about 2 min)</b>How cold must InGaAs be to become as quiet as silicon at room temperature? Its n<sub>i</sub> must drop by 42. E<sub>g</sub> over 2k is 4294 K, and ln 42 is 3.74. Ignoring the weak three-halves factor, one over T equals one over 300 plus 3.74 over 4294, which gives 238 K. Including the three-halves factor moves it to 242 K, about −31 °C. As a check, a published InGaAs single-photon detector runs at 253 K. In n<sub>i</sub> terms that 11 K gap is only about a factor of 2, and the real operating point is also set by afterpulsing and cooler cost.</div>
 </section>
 
 <!-- TAB 6 -->
 <section data-title="6. Answer">
 <h2>Answer and engineering recommendation</h2>
 <div class="card">
-<p class="lead" style="margin:0 0 10px"><b>InGaAs at 1550 nm escapes two thirds of the sunlight and allows more eye-safe laser power, but its smaller bandgap gives 42× more thermal carriers, so it must be cooled to about 242 K to be as quiet as silicon.</b></p>
+<p class="lead" style="margin:0 0 10px"><b>In daylight the detector is sunlight-limited, so InGaAs only needs cooling to the temperature where its dark counts fall below sunlight counts: about 273 K (0 °C) in direct sun and 252 K behind a window, not the 242 K needed to match silicon in the dark.</b></p>
+<ul style="margin:0 0 12px;padding-left:20px">
+<li>Silicon: dark counts ≤ 1.5 kcps against 200 kcps of sunlight. Cooling silicon gains nothing at noon.</li>
+<li>InGaAs: 5 kcps at 225 K grows with n<sub>i</sub>; it crosses 189 kcps of sunlight near 273 K. Cooling below T* buys at most 19 % more range.</li>
+<li>At night (B → 0) deeper cooling does pay, down to the tunnelling floor near 200 K.</li>
+<li>In photon counts, sunlight at 1550 nm is only 6 % below 940 nm, so InGaAs wins mainly through higher eye-safe laser power.</li>
+</ul>
 <table>
 <tr><th>Use case</th><th>Recommendation</th><th>Why</th></tr>
-<tr><td>Short range, low cost (robots, under ~5 m)</td><td class="si">Silicon SPAD, 905–940 nm</td><td>No cooling; accept reduced noon range; use narrow filters and shading</td></tr>
-<tr><td>Long range outdoors at noon</td><td class="ig">InGaAs, 1550 nm, cooled</td><td>Less sunlight and much higher eye-safe power outweigh cooling cost</td></tr>
-<tr><td>Dhahran summer, 60 °C ambient</td><td>Budget for cooling</td><td>Lift from 333 K to about 242 K is about 91 K: multi-stage thermoelectric coolers</td></tr>
+<tr><td>Short range, low cost, daytime</td><td class="si">Silicon SPAD, 905–940 nm, uncooled</td><td>Sunlight-limited already; cooling is wasted. Use narrow filters and shading.</td></tr>
+<tr><td>Long range, daytime, Dhahran</td><td class="ig">InGaAs, 1550 nm, cooled to about 0 °C</td><td>More eye-safe power; from a 60 °C case that is a ~60 K lift, not ~91 K</td></tr>
+<tr><td>Night operation</td><td class="ig">InGaAs cooled deeper, to ~225 K</td><td>No sunlight floor, so dark counts dominate; below ~200 K tunnelling stops further gains</td></tr>
 </table>
 </div>
-<div class="notes"><b>Say (about 1 min)</b>So my answer: InGaAs at 1550 nm escapes two thirds of the sunlight, but the same small bandgap gives 42 times more thermal carriers, so it must be cooled to about 242 K. In Dhahran, where the sensor can sit at 60 °C, that is a 90 K lift, and that is the real price. The bandgap is the trade-off.</div>
 </section>
 
 <!-- TAB 7 -->
@@ -224,6 +230,11 @@ a{color:var(--si)}
 <tr><td>InGaAs SPAD operating point</td><td class="num">253 K</td><td><a href="https://arxiv.org/abs/2007.06792">Fang et al. 2020, arXiv:2007.06792</a></td></tr>
 <tr><td>Sunlight at 905 / 1550 nm</td><td class="num">0.817 / 0.270 W m⁻² nm⁻¹</td><td><a href="https://www.eng.uc.edu/~beaucag/Classes/SolarPowerForAfrica/BookPartsPVTechnical/AppendixA1StandardAM0andAM1p5.pdf">ASTM G173 AM1.5G table</a></td></tr>
 <tr><td>Detector cutoffs</td><td class="num">Si to 1.1 µm; InGaAs to 1.7 µm</td><td><a href="https://www.hamamatsu.com/resources/pdf/ssd/s1336_series_kspd1022e.pdf">Hamamatsu S1336</a>; <a href="https://dtsheet.com/doc/1685386/g12180-series-kird1121e">G12180</a></td></tr>
+<tr><td>Sunlight count rates</td><td class="num">5 / 50 / 200 kcps per SPAD</td><td><a href="https://www.st.com/en/imaging-and-photonics-solutions/vl53l1x.html">ST VL53L1X datasheet DS12385</a>, §7.1 (office / sunny window / direct sun)</td></tr>
+<tr><td>InGaAs SPAD dark counts</td><td class="num">5 kcps typ, 10 max, at 225 K; 25 µm</td><td><a href="https://photonics.laser2000.co.uk/?p=21693">MPD PDM-IR datasheet</a> (V<sub>ex</sub> = 2 V, free-running, 100 µs hold-off)</td></tr>
+<tr><td>Si SPAD dark counts</td><td class="num">≤ 1.5 kcps at 22 °C; 500 µm</td><td><a href="https://www.excelitas.com/sites/default/files/assets/product/document/291279.pdf">Excelitas SPCM-1064 datasheet</a></td></tr>
+<tr><td>InGaAs/InP tunnelling floor</td><td class="num">2,000 cps at 225 K; 400 cps at 175 K</td><td><a href="https://biomedicaloptics.spiedigitallibrary.org/conference-proceedings-of-spie/7222/72221G/InGaAs-InP-single-photon-avalanche-diodes-show-low-dark-counts/10.1117/12.808262.full">Tosi et al., SPIE 7222 (2009)</a></td></tr>
+<tr><td>Dark counts = generation current</td><td class="num">J<sub>gen</sub> = q n<sub>i</sub> W/(2τ<sub>0</sub>)</td><td>Neamen, Ch. 8</td></tr>
 <tr><td>Best Si PDE</td><td class="num">28 % at 905 nm</td><td><a href="https://docs.broadcom.com/doc/AFBR-S4P11P012R-NIR-Dual-Channel-SiPM-Data-Sheet">Broadcom AFBR-S4P11P012R</a></td></tr>
 </table>
 </div>
@@ -232,8 +243,10 @@ a{color:var(--si)}
 <ul style="padding-left:20px;margin:0;font-size:15px">
 <li>Dark counts ∝ n<sub>i</sub> (thermal generation in the depletion region). Ignores tunnelling, defects and afterpulsing; germanium-on-silicon fails this (model 196 K, real 125 K).</li>
 <li>E<sub>g</sub> held at its 300 K value; it widens slightly on cooling, which would raise the predicted temperature toward 253 K.</li>
-<li>Range comparison assumes equal laser power and PDE; it ignores eye-safety limits, which favour 1550 nm.</li>
-<li>Sunlight scale in tab 4 is illustrative; only the 0.33 ratio is sourced.</li>
+<li>Range comparison assumes equal PDE; the laser-power ratio in tab 4 is a user assumption.</li>
+<li>Sunlight counts are measured on a Si SPAD at 940 nm (VL53L1X); for InGaAs they are scaled by the ASTM photon-flux ratio, assuming the same optics, filter, pixel and PDE. The VL53L1X pixel size is not published, so this is the main uncertainty in T*.</li>
+<li>D scales with n<sub>i</sub> only while W and τ<sub>0</sub> stay fixed and tunnelling is negligible (above about 200 K for InGaAs/InP).</li>
+<li>Datasheet dark counts are at different bias settings and pixel sizes; T* uses each device’s own reference point.</li>
 <li>Valid range of the page: 200–360 K.</li>
 </ul>
 <h3>Checks</h3>
@@ -259,7 +272,7 @@ function lnNi(T,Eg,n300){return Math.log(n300)+1.5*Math.log(T/300)-(Eg/(2*k))*(1
 function solveT(Eg,n300,target){let lo=20,hi=1000;const lt=Math.log(target);for(let i=0;i<100;i++){const m=(lo+hi)/2;if(lnNi(m,Eg,n300)>lt)hi=m;else lo=m;}return (lo+hi)/2;}
 function sci(x,d=2){if(!isFinite(x))return '—';const e=Math.floor(Math.log10(Math.abs(x)));const m=x/Math.pow(10,e);const sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return m.toFixed(d)+' × 10'+String(e).split('').map(c=>sup[c]).join('');}
 function fmt(x){if(x>=1000)return Math.round(x).toLocaleString();if(x>=100)return x.toFixed(0);if(x>=10)return x.toFixed(1);if(x>=1)return x.toFixed(2);return x.toPrecision(2);}
-function tLabel(T){return T.toFixed(0)+' K ('+(T-273.15).toFixed(0)+' °C)';}
+function tLabel(T){return T.toFixed(0)+' K ('+String(Math.round(T-273.15))+' °C)';}
 
 /* tabs */
 const secs=[...document.querySelectorAll('section')];const nav=$('nav');let cur=0;
@@ -267,7 +280,6 @@ secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.da
 function show(i){cur=i;secs.forEach((s,j)=>s.classList.toggle('on',j===i));[...nav.children].forEach((b,j)=>b.classList.toggle('on',j===i));}
 show(0);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')show(Math.min(cur+1,secs.length-1));if(e.key==='ArrowLeft')show(Math.max(cur-1,0));});
-$('notesToggle').onchange=e=>document.body.classList.toggle('nonotes',!e.target.checked);
 
 /* tab 2: band diagram */
 $('bandSvg').innerHTML=`<svg width="100%" viewBox="0 0 680 420" role="img" aria-label="Band diagrams of reverse-biased silicon and InGaAs junctions with a 0.80 eV photon">
@@ -348,15 +360,47 @@ $('resetT').onclick=()=>{$('tSi').value=300;$('tIg').value=300;updT();};
 $('hotBtn').onclick=()=>{$('tSi').value=333;$('tIg').value=333;updT();};
 updT();
 
-/* tab 4: range */
-function updR(){const sun=+$('sun').value,TSi=+$('tSi2').value,TIg=+$('tIg2').value;$('sunOut').textContent=sun+(sun===0?' (night)':'');$('tSi2Out').textContent=tLabel(TSi);$('tIg2Out').textContent=tLabel(TIg);
-const ref=MAT.si.n300,dSi=ni(TSi,MAT.si.Eg,MAT.si.n300)/ref,dIg=ni(TIg,MAT.ig.Eg,MAT.ig.n300)/ref,bSi=sun,bIg=sun*SUN_RATIO,NSi=bSi+dSi,NIg=bIg+dIg;
-$('bSi').textContent=fmt(bSi);$('bIg').textContent=fmt(bIg);$('dSi').textContent=fmt(dSi);$('dIg').textContent=fmt(dIg);$('nSi').textContent=fmt(NSi);$('nIg').textContent=fmt(NIg);
-const rIg=Math.pow(NSi/NIg,0.25),mx=Math.max(1,rIg);$('rSiBar').style.width=(100/mx)+'%';$('rSiBar').textContent='1.00 ×';$('rIgBar').style.width=(100*rIg/mx)+'%';$('rIgBar').textContent=rIg.toFixed(2)+' ×';
-$('verdict').innerHTML=rIg>1.02?`<span class="ig"><b>InGaAs ranges ${((rIg-1)*100).toFixed(0)} % farther</b></span> than silicon under these conditions.`:rIg<0.98?`<span class="si"><b>Silicon ranges ${((1/rIg-1)*100).toFixed(0)} % farther</b></span>: InGaAs's dark counts outweigh its sunlight advantage.`:'<b>They tie.</b>';}
-['sun','tSi2','tIg2'].forEach(id=>$(id).oninput=updR);
-$('nightBtn').onclick=()=>{$('sun').value=0;updR();};$('noonBtn').onclick=()=>{$('sun').value=100;updR();};
-$('coolBtn').onclick=()=>{$('tIg2').value=Math.round(solveT(MAT.ig.Eg,MAT.ig.n300,ni(+$('tSi2').value,MAT.si.Eg,MAT.si.n300)));updR();};
+/* tab 4: sunlight vs dark counts */
+const REF={si:{Tref:295,D:1.5},ig:{Tref:225,D:5}};const PH=(0.270*1550)/(0.472*940);
+function Dk(m,T){return REF[m].D*ni(T,MAT[m].Eg,1)/ni(REF[m].Tref,MAT[m].Eg,1);}
+function Tstar(m,B){if(B<=0)return null;const lt=Math.log(B);let lo=20,hi=2000;for(let i=0;i<100;i++){const mid=(lo+hi)/2;if(Math.log(Dk(m,mid))>lt)hi=mid;else lo=mid;}return (lo+hi)/2;}
+function tsTxt(T){if(T===null)return 'none (no sun)';if(T>360)return '> 360 K';return tLabel(T);}
+function plotCnt(B,TSi,TIg,tsS,tsI){const W=520,H=300,L=62,R=16,T0=14,Bm=44,tmin=200,tmax=360,ymin=-5,ymax=5;
+const X=t=>L+(t-tmin)/(tmax-tmin)*(W-L-R),Y=v=>{const l=Math.log10(Math.max(v,1e-9));return T0+(ymax-Math.min(Math.max(l,ymin),ymax))/(ymax-ymin)*(H-T0-Bm);};
+const sup=["⁻⁵","⁻⁴","⁻³","⁻²","⁻¹","⁰","¹","²","³","⁴","⁵"];
+let s=`<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dark and sunlight count rates versus temperature">`;
+for(let e=ymin;e<=ymax;e++){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="#ece9e1"/><text x="${L-6}" y="${Y(10**e)+4}" text-anchor="end" font-size="11" fill="#6b6a65">10${sup[e+5]}</text>`;}
+for(let t=200;t<=360;t+=40){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${T0}" y2="${H-Bm}" stroke="#ece9e1"/><text x="${X(t)}" y="${H-Bm+16}" text-anchor="middle" font-size="11" fill="#6b6a65">${t}</text>`;}
+s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#6b6a65">Temperature (K)</text><text x="14" y="${(T0+H-Bm)/2}" font-size="12" fill="#6b6a65" transform="rotate(-90 14 ${(T0+H-Bm)/2})" text-anchor="middle">Counts (kcps)</text>`;
+['si','ig'].forEach(m=>{let d='';for(let t=tmin;t<=tmax;t+=2){d+=(t===tmin?'M':'L')+X(t).toFixed(1)+','+Y(Dk(m,t)).toFixed(1);}s+=`<path d="${d}" fill="none" stroke="var(--${m})" stroke-width="2.2"/>`;});
+if(B>0){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(B)}" y2="${Y(B)}" stroke="var(--si)" stroke-dasharray="6 4" stroke-width="1.3"/><line x1="${L}" x2="${W-R}" y1="${Y(B*PH)}" y2="${Y(B*PH)}" stroke="var(--ig)" stroke-dasharray="2 3" stroke-width="1.3"/><text x="${L+6}" y="${Y(B)-6}" font-size="11" fill="#6b6a65">sunlight B</text>`;}
+[['si',tsS],['ig',tsI]].forEach(([m,T])=>{if(T!==null&&T>=tmin&&T<=tmax){const x=X(T),y=Y(Dk(m,T));s+=`<path d="M${x} ${y-7}l7 7l-7 7l-7-7z" fill="var(--${m})"/><text x="${x+9}" y="${y+18}" font-size="12" font-weight="600" fill="var(--${m})">T* = ${T.toFixed(0)} K</text>`;}});
+s+=`<circle cx="${X(TSi)}" cy="${Y(Dk('si',TSi))}" r="5" fill="#fff" stroke="var(--si)" stroke-width="2"/><circle cx="${X(TIg)}" cy="${Y(Dk('ig',TIg))}" r="5" fill="#fff" stroke="var(--ig)" stroke-width="2"/>`;
+s+=`<text x="${X(356)}" y="${Y(Dk('si',356))+16}" text-anchor="end" font-size="13" font-weight="600" fill="var(--si)">Si dark</text><text x="${X(300)}" y="${Y(Dk('ig',300))-10}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ig)">InGaAs dark</text></svg>`;
+$('cntPlot').innerHTML=s;}
+function updR(){REF.ig.D=+$('dRef').value;const B=+$('sun').value,TSi=+$('tSi2').value,TIg=+$('tIg2').value,P=+$('pw').value;
+$('sunOut').textContent=B+' kcps';$('tSi2Out').textContent=tLabel(TSi);$('tIg2Out').textContent=tLabel(TIg);$('pwOut').textContent=P+' ×';
+const bS=B,bI=B*PH,dS=Dk('si',TSi),dI=Dk('ig',TIg),nS=bS+dS,nI=bI+dI,tsS=Tstar('si',bS),tsI=Tstar('ig',bI);
+$('bSi').textContent=fmt(bS);$('bIg').textContent=fmt(bI);$('dSi').textContent=fmt(dS);$('dIg').textContent=fmt(dI);$('nSi').textContent=fmt(nS);$('nIg').textContent=fmt(nI);$('tsSi').textContent=tsTxt(tsS);$('tsIg').textContent=tsTxt(tsI);
+const rI=Math.sqrt(P)*Math.pow(nS/nI,0.25),mx=Math.max(1,rI);$('rSiBar').style.width=(100/mx)+'%';$('rSiBar').textContent='1.00 ×';$('rIgBar').style.width=(100*rI/mx)+'%';$('rIgBar').textContent=rI.toFixed(2)+' ×';
+const gain=Math.pow(nI/bI,0.25);let v;
+if(B===0)v=`<b>No sunlight:</b> dark counts are the only noise, so every kelvin of cooling helps InGaAs, down to the tunnelling floor near 200 K.`;
+else if(dI>bI)v=`<b class="ig">InGaAs is dark-count-limited</b> (D = ${fmt(dI)} &gt; B = ${fmt(bI)} kcps). Cooling still pays: down to T* = ${tsI.toFixed(0)} K.`;
+else v=`<b class="ig">InGaAs is sunlight-limited</b> (D = ${fmt(dI)} &lt; B = ${fmt(bI)} kcps). Cooling further can raise range by at most ${((gain-1)*100).toFixed(0)} %.`;
+v+=dS<bS?` <span class="si">Silicon's dark counts are ${fmt(bS/dS)}× below sunlight, so cooling silicon is pointless.</span>`:'';
+$('verdict').innerHTML=v;plotCnt(B,TSi,TIg,tsS,tsI);updStar();}
+function updStar(){const B=+$('sun').value*PH,D=REF.ig.D,el=$('calcStar');if(!el)return;if(B<=0){el.innerHTML='<li>No sunlight set in tab 4: there is no sunlight floor, so no T*.</li>';return;}
+const r=B/D,ln=Math.log(r),A=MAT.ig.Eg/(2*k),i0=1/225,T1=1/(i0-ln/A),c=1.5*Math.log(T1/225),T2=1/(i0-(ln-c)/A),Tx=Tstar('ig',B);
+el.innerHTML=`<li>Condition: D(T*) = B, with D(T) = D<sub>225</sub> · n<sub>i</sub>(T)/n<sub>i</sub>(225 K)</li>
+<li>Ratio: B/D<sub>225</sub> = ${fmt(B)} ÷ ${D} = <b>${r.toFixed(1)}</b>, ln = <b>${ln.toFixed(2)}</b></li>
+<li>Equation: ${ln.toFixed(2)} = 1.5 ln(T/225) + ${A.toFixed(0)} (1/225 − 1/T)</li>
+<li>First guess: 1/T = 0.004444 − ${(ln/A).toFixed(6)} = ${(i0-ln/A).toFixed(6)} → T = ${T1.toFixed(0)} K</li>
+<li>Correction: 1.5 ln(${T1.toFixed(0)}/225) = ${c.toFixed(2)} → T = ${T2.toFixed(1)} K</li>
+<li>Converged: <b>T* = ${Tx.toFixed(0)} K (${String(Math.round(Tx-273.15))} °C)</b>. Cooling below this buys at most 2<sup>1/4</sup> = 1.19× range.</li>`;}
+['sun','tSi2','tIg2','pw','dRef'].forEach(id=>$(id).oninput=updR);
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{$('sun').value=b.dataset.b;updR();});
+$('starBtn').onclick=()=>{const T=Tstar('ig',+$('sun').value*PH);if(T!==null){$('tIg2').value=Math.min(360,Math.max(200,Math.round(T)));}updR();};
+$('hot2Btn').onclick=()=>{$('tSi2').value=333;$('tIg2').value=333;updR();};
 updR();
 
 /* tab 5: calculation */
@@ -371,7 +415,7 @@ $('calcSteps').innerHTML=`
 <li>Equation: ln ${ratio.toFixed(0)} = 1.5 ln(300/T) + ${A.toFixed(0)} (1/T − 1/300)</li>
 <li>First guess (drop the 1.5 ln term): 1/T = 0.003333 + ${(ln/A).toFixed(6)} = ${(inv0+ln/A).toFixed(6)} → <b>T = ${T1.toFixed(0)} K</b></li>
 <li>Correction: 1.5 ln(300/${T1.toFixed(0)}) = ${corr1.toFixed(2)} → 1/T = 0.003333 + ${((ln-corr1)/A).toFixed(6)} → T = ${T2.toFixed(1)} K</li>
-<li>Converged: <b>T = ${Tex.toFixed(0)} K (${(Tex-273.15).toFixed(0)} °C)</b></li>`;
+<li>Converged: <b>T = ${Tex.toFixed(0)} K (${String(Math.round(Tex-273.15))} °C)</b></li>`;
 $('vT').textContent=Tex.toFixed(0)+' K';const diff=253-Tex,nf=ni(253,Eg,nI)/ni(Tex,Eg,nI);
 $('vTres').innerHTML=Math.abs(diff)<=20?`<span class="pass">Within ${Math.abs(diff).toFixed(0)} K</span>`:`<span class="fail">Off by ${Math.abs(diff).toFixed(0)} K</span>`;
 $('vNote').textContent=`At 253 K the model's nᵢ is ${nf.toFixed(1)}× its value at ${Tex.toFixed(0)} K: the gap is about a factor of ${nf.toFixed(0)} in carriers, against the 42× reduction the model predicts. The real operating point is also set by afterpulsing and cooler cost.`;}
@@ -384,7 +428,9 @@ out.push(['Trend: nᵢ rises monotonically from 200 to 360 K for both materials'
 out.push(['Limit: at T = 300 K the formula returns the table values',Math.abs(ni(300,1.12,1.5e10)/1.5e10-1)<1e-12&&Math.abs(ni(300,0.74,6.3e11)/6.3e11-1)<1e-12]);
 out.push(['Limit: as T → 0, nᵢ → 0 (nᵢ(20 K) < 1 cm⁻³)',ni(20,0.74,6.3e11)<1]);
 out.push(['Hand calculation: default inputs give 242 K',Math.round(solveT(0.74,6.3e11,1.5e10))===242]);
-out.push(['Range: equal noise gives equal range (ratio 1)',Math.abs(Math.pow(5/5,0.25)-1)<1e-12]);
+out.push(['Limit: dark-count model returns each datasheet value at its reference temperature',Math.abs(Dk('ig',225)-REF.ig.D)<1e-9&&Math.abs(Dk('si',295)-1.5)<1e-9]);
+out.push(['Trend: more sunlight gives a higher T* (cooling stops paying sooner)',Tstar('ig',50*PH)<Tstar('ig',200*PH)]);
+out.push(['Limit: with no sunlight there is no T* (cooling always helps)',Tstar('ig',0)===null]);
 $('tests').innerHTML=out.map(([t,ok])=>`<li><span class="${ok?'pass':'fail'}">${ok?'PASS':'FAIL'}</span> ${t}</li>`).join('');})();
 </script>
 </body>
